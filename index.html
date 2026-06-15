@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FastAPI Client-Server Communication</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --text: #12263a;
+        --muted: #5c6b7a;
+        --accent: #1565c0;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(120deg, #eaf3ff 0%, #f7fbff 50%, #eef2f8 100%);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        color: var(--text);
+      }
+
+      .card {
+        width: min(720px, 92vw);
+        background: var(--card);
+        border-radius: 14px;
+        box-shadow: 0 12px 35px rgba(17, 38, 64, 0.12);
+        padding: 20px;
+      }
+
+      h1 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        font-size: 1.4rem;
+      }
+
+      p {
+        margin-top: 0;
+        color: var(--muted);
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+      }
+
+      input {
+        flex: 1;
+        padding: 10px 12px;
+        border: 1px solid #d5dce6;
+        border-radius: 10px;
+        font-size: 1rem;
+      }
+
+      button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+
+      #log {
+        margin-top: 14px;
+        background: #0d1b2a;
+        color: #e6edf3;
+        border-radius: 10px;
+        padding: 12px;
+        min-height: 180px;
+        max-height: 320px;
+        overflow: auto;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.92rem;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>FastAPI WebSocket Demo</h1>
+      <p>Type a message and send it to the server. The server replies in real time.</p>
+
+      <div class="row">
+        <input id="messageInput" type="text" placeholder="Say hello to the server" />
+        <button id="sendBtn" type="button">Send</button>
+      </div>
+
+      <div id="log"></div>
+    </main>
+
+    <script>
+      const log = document.getElementById("log");
+      const input = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+      const socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
+
+      function writeLine(text) {
+        log.textContent += `${text}\n`;
+        log.scrollTop = log.scrollHeight;
+      }
+
+      socket.addEventListener("open", () => {
+        writeLine("[client] Connected to server.");
+      });
+
+      socket.addEventListener("message", (event) => {
+        writeLine(`[server] ${event.data}`);
+      });
+
+      socket.addEventListener("close", () => {
+        writeLine("[client] Connection closed.");
+      });
+
+      socket.addEventListener("error", () => {
+        writeLine("[client] WebSocket error.");
+      });
+
+      function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+        socket.send(text);
+        writeLine(`[client] ${text}`);
+        input.value = "";
+        input.focus();
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          sendMessage();
+        }
+      });
+    </script>
+  </body>
+</html>
